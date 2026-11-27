@@ -68,6 +68,7 @@
   .wa{display:inline-flex;align-items:center;gap:6px;text-decoration:none;background:var(--plum);color:#fff;border-radius:12px;padding:9px 14px;font-size:13.5px;min-height:42px}
   .row.sent .wa{background:var(--lilac);color:var(--plum)}
   .wa svg{width:17px;height:17px}
+  .ic.em{display:grid;place-items:center;color:var(--purple);text-decoration:none}.ic.em svg{width:18px;height:18px}
   .ic{font:inherit;border:1px solid var(--line);background:#fff;color:var(--purple);border-radius:12px;width:42px;height:42px;cursor:pointer;font-size:16px}
   .empty{text-align:center;padding:40px 20px;border:1.5px dashed var(--line);border-radius:18px;color:var(--purple)}
   .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--plum);color:#fff;padding:10px 18px;border-radius:12px;font-size:14px;transition:transform .3s}
@@ -211,7 +212,7 @@ function render(){
       <span class="num">${it.sent?'✓':i+1}</span>
       <div class="info"><b>${esc(it.name)}</b><a class="ph" href="tel:${esc(telOf(it.phone))}">${esc(prettyPhone(it.phone))}</a>${isMobile(it.phone)?'':`<small class="tag">${/^9200/.test(it.phone)?'رقم موحد':/^800/.test(it.phone)?'رقم مجاني':'رقم ثابت'} — ${it.email?'يُرسل بالإيميل':'بدون واتساب، اتصال أو نسخ الرسالة'}</small>`}${it.email?`<small class="mail">${esc(it.email)}</small>`:''}${it.sent&&it.at?`<em>أُرسل ${esc(new Date(it.at).toLocaleDateString('ar-SA',{day:'numeric',month:'short'}))}</em>`:''}</div>
       <div class="acts">
-        ${sendBtn(it,i)}
+        ${sendBtn(it,i)}${it.email&&isMobile(it.phone)?`<a class="ic em" href="${esc(mailUrl(it))}" target="_blank" rel="noopener" data-e="${i}" title="إرسال بالإيميل" aria-label="إرسال بالإيميل">${MAIL}</a>`:''}
         <button class="ic" type="button" data-t="${i}" title="${it.sent?'إلغاء علامة الإرسال':'تحديد كمُرسل'}">${it.sent?'↺':'✓'}</button>
         <button class="ic" type="button" data-d="${i}" title="حذف">×</button>
       </div>
@@ -224,6 +225,11 @@ $('#list').addEventListener('click',e=>{
   if(a){
     if(!st.link){e.preventDefault();$('#setBox').open=true;$('#link').focus();toast('ضعي رابط الصفحة أولًا');return}
     const it=st.items[+a.dataset.i];it.sent=true;it.at=Date.now();save();setTimeout(render,300);return;
+  }
+  const em=e.target.closest('[data-e]');
+  if(em){
+    if(!st.link){e.preventDefault();$('#setBox').open=true;$('#link').focus();toast('ضعي رابط الصفحة أولًا');return}
+    const it=st.items[+em.dataset.e];it.sent=true;it.at=Date.now();save();setTimeout(render,300);return;
   }
   const c=e.target.closest('[data-c]');
   if(c){
